@@ -85,12 +85,26 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-rad
  .cols{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+#login{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto}
+.lbox{width:min(380px,100%);padding:24px;box-shadow:0 0 40px var(--glow)}
+#login input{flex:none;width:100%}
+.err{color:var(--bad);font-size:13px;min-height:18px}
 </style>
 </head>
 <body>
+<div id="login" hidden><div class="lbox card">
+ <div class="brand hd" style="justify-content:center"><i>▲</i> Level Up</div>
+ <p class="sub" style="text-align:center;margin:6px 0 14px">Sua central de evolução pessoal</p>
+ <div class="row" style="margin-bottom:12px"><button class="btn s" id="tLogin" data-tab="login" style="flex:1">Entrar</button><button class="btn s g" id="tSign" data-tab="signup" style="flex:1">Criar conta</button></div>
+ <form class="stack" id="fLogin" data-auth="login"><input name="n" placeholder="Seu nome" autocomplete="username" required><input name="p" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password" required><div class="err" role="alert"></div><button class="btn">Entrar</button></form>
+ <form class="stack" id="fSign" data-auth="signup" hidden><input name="n" placeholder="Escolha um nome" autocomplete="username" maxlength="24" required><input name="p" type="password" inputmode="numeric" placeholder="PIN (4 a 8 números)" pattern="[0-9]{4,8}" autocomplete="new-password" required><input name="p2" type="password" inputmode="numeric" placeholder="Repita o PIN" pattern="[0-9]{4,8}" autocomplete="new-password" required><div class="err" role="alert"></div><button class="btn">Criar conta</button></form>
+ <p class="small" style="margin:14px 0 0">As contas ficam salvas só neste aparelho e navegador. O PIN protege contra curiosos, não é segurança de banco.</p>
+</div></div>
 <div class="app">
 <aside>
  <div class="brand hd"><i>▲</i> Level Up</div>
+ <div class="row sp"><span class="small" id="uname"></span><button class="btn g s" id="logout">Sair</button></div>
  <div class="player"><div class="row sp"><span class="small">Nível</span><span class="small" id="xpTxt"></span></div><div class="lvl" id="lvl">1</div><div class="hd" id="ttl" style="margin-top:4px"></div><div class="bar"><b id="xpBar" style="width:0"></b></div></div>
  <nav id="nav"></nav>
 </aside>
@@ -104,10 +118,13 @@ const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>dk(new Date());
 const KEY='levelup-v1';
-let S={xp:0,subjects:[],tasks:[],goals:[],tx:[],saves:[],routine:[],rdone:{},ach:[],xph:{}};
-try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const DEF=()=>({xp:0,subjects:[],tasks:[],goals:[],tx:[],saves:[],routine:[],rdone:{},ach:[],xph:{}});
+let S=DEF(),USER=null,USERNAME='';
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const users=()=>{try{return JSON.parse(lsGet('levelup-users')||'{}')}catch(e){return{}}};
 let view='dash';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(USER)lsSet(KEY+':'+USER,JSON.stringify(S))};
 
 function lv(xp){let l=1,need=100,x=xp;while(x>=need){x-=need;l++;need=100+(l-1)*50}return{l,x,need}}
 function toast(m){const d=document.createElement('div');d.className='tt';d.textContent=m;$('#toast').appendChild(d);setTimeout(()=>d.remove(),3200)}
@@ -172,7 +189,7 @@ ach(){return '<h2>Conquistas</h2><p class="sub">'+S.ach.length+' de '+ACH.length
 const NAV=[['dash','🏠','Painel'],['study','📚','Estudos'],['goals','🎯','Metas'],['fin','💰','Finanças'],['routine','📅','Rotina'],['ach','🏆','Conquistas'],['backup','💾','Backup']];
 V.backup=()=>'<h2>Backup</h2><p class="sub">Copie o código abaixo e guarde em um lugar seguro. Para restaurar, cole o código no segundo campo.</p><div class="stack"><div class="card"><h3>Seus dados</h3><textarea id="bk" readonly rows="6">'+esc(JSON.stringify(S))+'</textarea><div class="row" style="margin-top:10px"><button class="btn" data-a="copyBk">Copiar código</button></div></div><div class="card"><h3>Restaurar</h3><form data-f="restore" class="stack" style="margin:0"><textarea name="c" rows="5" placeholder="Cole o código do backup aqui" required></textarea><div><button class="btn">Restaurar dados</button></div></form></div></div>';
 function render(){
- const l=lv(S.xp);$('#lvl').textContent=l.l;$('#ttl').textContent=title(l.l);$('#xpTxt').textContent=l.x+' / '+l.need+' XP';$('#xpBar').style.width=(l.x/l.need*100)+'%';
+ const l=lv(S.xp);$('#lvl').textContent=l.l;$('#ttl').textContent=title(l.l);$('#uname').textContent='👤 '+USERNAME;$('#xpTxt').textContent=l.x+' / '+l.need+' XP';$('#xpBar').style.width=(l.x/l.need*100)+'%';
  $('#nav').innerHTML=NAV.map(n=>'<button class="'+(n[0]===view?'on':'')+'" data-v="'+n[0]+'"><span>'+n[1]+'</span>'+n[2]+'</button>').join('');
  $('#main').innerHTML=V[view]()}
 function commit(){check();save();render()}
@@ -206,7 +223,34 @@ document.addEventListener('click',e=>{
 A.copyBk=()=>{const t=$('#bk');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}toast(ok?'Código copiado':'Selecione o texto e copie manualmente')};
 F.restore=f=>{try{const d=JSON.parse(f.get('c'));if(!d||typeof d.xp!=='number')throw 0;S=Object.assign({xp:0,subjects:[],tasks:[],goals:[],tx:[],saves:[],routine:[],rdone:{},ach:[],xph:{}},d);toast('Dados restaurados')}catch(e){toast('Código inválido. Cole o backup completo.')}};
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(F[f.dataset.f]){F[f.dataset.f](new FormData(f));commit()}});
-check();render();
+const enc=new TextEncoder();
+async function hash(pin,salt){const b=await crypto.subtle.digest('SHA-256',enc.encode(salt+':'+pin));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+function tab(m){$('#fLogin').hidden=m!=='login';$('#fSign').hidden=m!=='signup';$('#tLogin').className='btn s'+(m==='login'?'':' g');$('#tSign').className='btn s'+(m==='signup'?'':' g');document.querySelectorAll('#login .err').forEach(e=>e.textContent='')}
+function showLogin(){USER=null;USERNAME='';S=DEF();$('#login').hidden=false;document.querySelector('.app').hidden=true;tab(Object.keys(users()).length?'login':'signup')}
+function load(key,msg){USER=key;USERNAME=(users()[key]||{}).name||key;let d=null;try{d=JSON.parse(lsGet(KEY+':'+key)||'null')}catch(e){}S=Object.assign(DEF(),d||{});lsSet('levelup-session',key);$('#login').hidden=true;document.querySelector('.app').hidden=false;view='dash';document.querySelectorAll('#login input').forEach(i=>i.value='');check();save();render();toast(msg||('Bem-vindo, '+USERNAME+'!'))}
+async function auth(f){
+ const m=f.dataset.auth,fd=new FormData(f),name=fd.get('n').trim(),pin=fd.get('p'),err=f.querySelector('.err'),key=name.toLowerCase(),us=users();err.textContent='';
+ if(!name){err.textContent='Digite um nome.';return}
+ if(!window.crypto||!crypto.subtle){err.textContent='Seu navegador não suporta o login. Abra o site por HTTPS.';return}
+ if(m==='signup'){
+  if(us[key]){err.textContent='Esse nome já existe neste aparelho.';return}
+  if(!/^[0-9]{4,8}$/.test(pin)){err.textContent='O PIN precisa ter de 4 a 8 números.';return}
+  if(pin!==fd.get('p2')){err.textContent='Os PINs não são iguais.';return}
+  const salt=uid()+uid();us[key]={name,salt,h:await hash(pin,salt)};lsSet('levelup-users',JSON.stringify(us));
+  let msg;const old=lsGet(KEY);if(old&&Object.keys(us).length===1){lsSet(KEY+':'+key,old);msg='Seus dados anteriores foram importados para esta conta.'}
+  load(key,msg);
+ }else{
+  const u=us[key];
+  if(!u||await hash(pin,u.salt)!==u.h){err.textContent='Nome ou PIN incorretos.';return}
+  load(key);
+ }
+}
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.auth){e.preventDefault();auth(f)}},true);
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tab]');if(t){tab(t.dataset.tab);return}
+ if(e.target.closest('#logout')){try{localStorage.removeItem('levelup-session')}catch(x){}showLogin()}
+});
+(function(){const us=users(),ss=lsGet('levelup-session');if(ss&&us[ss])load(ss);else showLogin()})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 </body>
