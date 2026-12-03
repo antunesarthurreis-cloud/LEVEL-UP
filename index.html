@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Level Up</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Level Up">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--panel:#141416;--panel2:#1c1c1f;--line:#2a2a2e;--text:#e6e6e8;--mute:#8d8d94;--blue:#2f8bff;--blue2:#1b5fbf;--glow:rgba(47,139,255,.35);--ok:#3ecf8e;--bad:#ff5d5d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.hd{font-family:"Chakra Petch",system-ui,sans-serif;margin:0;letter-spacing:.2px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px}
+.brand{font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px}
+.brand i{font-style:normal;background:var(--blue);color:#fff;border-radius:6px;padding:0 7px;box-shadow:0 0 14px var(--glow)}
+.player{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+.lvl{font-family:"Chakra Petch";font-size:34px;font-weight:700;line-height:1;color:var(--blue);text-shadow:0 0 18px var(--glow)}
+.bar{height:8px;background:#0d0d0f;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--blue2),var(--blue));box-shadow:0 0 10px var(--glow);transition:width .5s}
+.small{font-size:13px;color:var(--mute)}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{background:none;border:1px solid transparent;border-radius:8px;text-align:left;padding:10px 12px;cursor:pointer;color:var(--mute);display:flex;gap:10px;align-items:center}
+nav button:hover{background:var(--panel2);color:var(--text)}
+nav button.on{background:var(--panel2);border-color:var(--line);color:var(--text);box-shadow:inset 3px 0 0 var(--blue)}
+main{padding:28px clamp(16px,4vw,44px) 60px;max-width:1100px;width:100%}
+h2{font-size:28px;margin-bottom:4px}
+.sub{color:var(--mute);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{font-size:17px;margin-bottom:10px}
+.stat .v{font-family:"Chakra Petch";font-size:30px;font-weight:700}
+.stat .v.b{color:var(--blue)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.sp{justify-content:space-between}
+form.row{margin-bottom:14px}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+input[type=text],input:not([type]){flex:1 1 160px}
+input[type=number],input[type=time]{width:120px}
+input:focus,select:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--glow)}
+.btn{background:var(--blue);border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;color:#fff;transition:background .15s}
+.btn:hover{background:#4a9bff}
+.btn.g{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.btn.g:hover{border-color:var(--blue)}
+.btn.s{padding:5px 10px;font-size:13px}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:18px;padding:2px 8px}
+.x:hover{color:var(--bad)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+.item.done .t{text-decoration:line-through;color:var(--mute)}
+.item .t{flex:1}
+.chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--mute);background:none;cursor:pointer;flex:none;color:#fff;font-size:14px;line-height:1;padding:0}
+.chk.on{background:var(--blue);border-color:var(--blue);box-shadow:0 0 10px var(--glow)}
+.chip{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:13px;margin:2px 4px 2px 0}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.ach{display:flex;gap:12px;align-items:center}
+.ach .ic{font-size:30px;width:52px;height:52px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;flex:none}
+.ach.lock{opacity:.45}.ach.lock .ic{filter:grayscale(1)}
+.ach:not(.lock) .ic{border-color:var(--blue);box-shadow:0 0 14px var(--glow)}
+.wk{display:flex;gap:10px;align-items:flex-end;height:160px}.wc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}.cb{flex:1;width:100%;max-width:52px;background:var(--bg);border:1px solid var(--line);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}.cb b{display:block;width:100%;background:linear-gradient(0deg,var(--blue2),var(--blue));box-shadow:0 0 10px var(--glow)}
+textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--text);font:13px/1.4 ui-monospace,monospace;resize:vertical}textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--glow)}
+.empty{color:var(--mute);padding:14px;border:1px dashed var(--line);border-radius:8px;text-align:center}
+#toast{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:50}
+.tt{background:var(--panel2);border:1px solid var(--blue);border-radius:8px;padding:10px 14px;box-shadow:0 0 18px var(--glow);animation:in .25s}
+@keyframes in{from{transform:translateY(8px);opacity:0}}
+@media(max-width:800px){
+ .app{grid-template-columns:1fr}
+ aside{position:static;height:auto;padding:14px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}
+ nav{flex-direction:row;overflow-x:auto}
+ nav button{white-space:nowrap}
+ .cols{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand hd"><i>▲</i> Level Up</div>
+ <div class="player"><div class="row sp"><span class="small">Nível</span><span class="small" id="xpTxt"></span></div><div class="lvl" id="lvl">1</div><div class="hd" id="ttl" style="margin-top:4px"></div><div class="bar"><b id="xpBar" style="width:0"></b></div></div>
+ <nav id="nav"></nav>
+</aside>
+<main id="main"></main>
+</div>
+<div id="toast"></div>
+<script>
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dk(new Date());
+const KEY='levelup-v1';
+let S={xp:0,subjects:[],tasks:[],goals:[],tx:[],saves:[],routine:[],rdone:{},ach:[],xph:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+let view='dash';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+function lv(xp){let l=1,need=100,x=xp;while(x>=need){x-=need;l++;need=100+(l-1)*50}return{l,x,need}}
+function toast(m){const d=document.createElement('div');d.className='tt';d.textContent=m;$('#toast').appendChild(d);setTimeout(()=>d.remove(),3200)}
+const $=s=>document.querySelector(s);
+function addXp(n){const before=lv(S.xp).l;S.xp=Math.max(0,S.xp+n);const kk=today();S.xph[kk]=Math.max(0,(S.xph[kk]||0)+n);const after=lv(S.xp).l;if(n>0)toast('+'+n+' XP');if(after>before)toast('Subiu para o nível '+after+'!')}
+const avg=s=>s.grades.length?s.grades.reduce((a,b)=>a+b,0)/s.grades.length:null;
+const rToday=()=>S.rdone[today()]||[];
+const active=k=>(S.rdone[k]||[]).some(i=>S.routine.some(r=>r.id===i));
+function streak(){let d=new Date(),n=0;if(!active(dk(d)))d.setDate(d.getDate()-1);while(active(dk(d))){n++;d.setDate(d.getDate()-1)}return n}
+const TITLES=['Iniciante','Aprendiz','Explorador','Aventureiro','Veterano','Mestre','Campeão','Lenda'];
+const title=l=>TITLES[Math.min(TITLES.length-1,Math.floor((l-1)/2))];
+function weekChart(){const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}const vals=days.map(d=>S.xph[dk(d)]||0),max=Math.max(20,...vals);return '<div class="card" style="margin-top:16px"><h3>XP nos últimos 7 dias</h3><div class="wk">'+days.map((d,i)=>'<div class="wc"><span class="small">'+vals[i]+'</span><div class="cb"><b style="height:'+(vals[i]/max*100)+'%"></b></div><span class="small">'+d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')+'</span></div>').join('')+'</div></div>'}
+const ACH=[
+ ['first','🌱','Primeiro passo','Ganhe seu primeiro XP',()=>S.xp>0],
+ ['lv3','⚡','Em ascensão','Chegue ao nível 3',()=>lv(S.xp).l>=3],
+ ['lv5','🔥','Veterano','Chegue ao nível 5',()=>lv(S.xp).l>=5],
+ ['t5','📚','Estudioso','Conclua 5 tarefas de estudo',()=>S.tasks.filter(t=>t.done).length>=5],
+ ['nota','🎓','Boa média','Média 8 ou mais com 3 notas em uma matéria',()=>S.subjects.some(s=>s.grades.length>=3&&avg(s)>=8)],
+ ['meta','🎯','Meta batida','Conclua uma meta pessoal',()=>S.goals.some(g=>g.p>=100)],
+ ['eco','💰','Cofrinho','Guarde dinheiro em um objetivo',()=>S.saves.some(g=>g.saved>0)],
+ ['obj','🏦','Objetivo alcançado','Complete um objetivo de economia',()=>S.saves.some(g=>g.saved>=g.target)],
+ ['dia','🏆','Dia perfeito','Conclua toda a rotina (mín. 3 itens)',()=>S.routine.length>=3&&S.routine.every(r=>rToday().includes(r.id))],
+ ['seq','📆','Constância','Mantenha a rotina por 3 dias seguidos',()=>streak()>=3]
+];
+function check(){ACH.forEach(a=>{if(!S.ach.includes(a[0])&&a[4]()){S.ach.push(a[0]);toast('Conquista: '+a[2]+' '+a[1])}})}
+const bar=p=>'<div class="bar"><b style="width:'+Math.min(100,Math.max(0,p))+'%"></b></div>';
+
+const V={
+dash(){
+ const l=lv(S.xp),pend=S.tasks.filter(t=>!t.done).length,gs=S.goals.filter(g=>g.p<100).length;
+ const saldo=S.tx.reduce((a,t)=>a+(t.type==='in'?t.v:-t.v),0),rt=S.routine.length?Math.round(rToday().filter(i=>S.routine.some(r=>r.id===i)).length/S.routine.length*100):0;
+ return '<h2>Painel</h2><p class="sub">Seu progresso de hoje em um só lugar.</p><div class="grid">'+
+ '<div class="card stat"><div class="small">Nível atual</div><div class="v b">'+l.l+'</div><div class="small">'+l.x+' / '+l.need+' XP para o próximo</div></div>'+
+ '<div class="card stat"><div class="small">Tarefas pendentes</div><div class="v">'+pend+'</div></div>'+
+ '<div class="card stat"><div class="small">Metas em andamento</div><div class="v">'+gs+'</div></div>'+
+ '<div class="card stat"><div class="small">Saldo</div><div class="v '+(saldo<0?'neg':'')+'">'+brl(saldo)+'</div></div>'+
+ '<div class="card stat"><div class="small">Rotina de hoje</div><div class="v">'+rt+'%</div>'+bar(rt)+'</div>'+
+ '<div class="card stat"><div class="small">Conquistas</div><div class="v">'+S.ach.length+' / '+ACH.length+'</div></div>'+
+ '<div class="card stat"><div class="small">Sequência na rotina</div><div class="v b">'+streak()+(streak()===1?' dia':' dias')+'</div></div></div>'+weekChart()+
+ '<div class="card" style="margin-top:16px"><h3>Como ganhar XP</h3><p class="small" style="margin:0">Tarefa de estudo +20 · Item da rotina +10 · Meta concluída +50 · Depósito em objetivo +15 · Objetivo de economia completo +60</p></div>'},
+study(){
+ const subs=S.subjects.map(s=>{const a=avg(s);return '<div class="card"><div class="row sp"><h3>'+esc(s.name)+'</h3><button class="x" data-a="delSub" data-id="'+s.id+'" aria-label="Remover matéria">×</button></div>'+
+  '<div class="small">Média: <b style="color:var(--text)">'+(a===null?'sem notas':a.toFixed(1))+'</b></div><div>'+s.grades.map(g=>'<span class="chip">'+g+'</span>').join('')+'</div>'+
+  '<form class="row" data-f="grade" style="margin:10px 0 0"><input type="hidden" name="id" value="'+s.id+'"><input type="number" name="g" min="0" max="10" step="0.1" placeholder="Nota" required><button class="btn s">Adicionar nota</button></form></div>'}).join('')||'<div class="empty">Nenhuma matéria ainda. Adicione a primeira.</div>';
+ const tasks=S.tasks.map(t=>{const s=S.subjects.find(x=>x.id===t.sid);return '<div class="item '+(t.done?'done':'')+'"><button class="chk '+(t.done?'on':'')+'" data-a="task" data-id="'+t.id+'" aria-label="Alternar tarefa">'+(t.done?'✓':'')+'</button><span class="t">'+esc(t.t)+(s?' <span class="chip">'+esc(s.name)+'</span>':'')+'</span><button class="x" data-a="delTask" data-id="'+t.id+'" aria-label="Remover">×</button></div>'}).join('')||'<div class="empty">Sem tarefas. Cada conclusão rende 20 XP.</div>';
+ return '<h2>Estudos</h2><p class="sub">Matérias, notas e tarefas.</p><div class="cols"><div><h3 style="margin-bottom:10px">Matérias</h3><form class="row" data-f="sub"><input name="n" placeholder="Nome da matéria" required><button class="btn">Adicionar</button></form><div class="stack">'+subs+'</div></div>'+
+ '<div><h3 style="margin-bottom:10px">Tarefas</h3><form class="row" data-f="task"><input name="t" placeholder="Nova tarefa" required><select name="s"><option value="">Sem matéria</option>'+S.subjects.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')+'</select><button class="btn">Adicionar</button></form><div class="stack">'+tasks+'</div></div></div>'},
+goals(){
+ const list=S.goals.map(g=>'<div class="card"><div class="row sp"><h3>'+esc(g.t)+(g.p>=100?' ✅':'')+'</h3><button class="x" data-a="delGoal" data-id="'+g.id+'" aria-label="Remover meta">×</button></div>'+bar(g.p)+'<div class="row sp" style="margin-top:10px"><span class="small">'+g.p+'%</span><div class="row"><button class="btn g s" data-a="gdown" data-id="'+g.id+'">−10%</button><button class="btn s" data-a="gup" data-id="'+g.id+'">+10%</button></div></div></div>').join('')||'<div class="empty">Defina uma meta e avance de 10 em 10%.</div>';
+ return '<h2>Metas</h2><p class="sub">Objetivos pessoais. Concluir uma meta rende 50 XP.</p><form class="row" data-f="goal"><input name="t" placeholder="Ex.: Ler 12 livros neste ano" required><button class="btn">Criar meta</button></form><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">'+list+'</div>'},
+fin(){
+ const saldo=S.tx.reduce((a,t)=>a+(t.type==='in'?t.v:-t.v),0);
+ const tx=S.tx.slice().reverse().slice(0,12).map(t=>'<div class="item"><span class="t">'+esc(t.d)+'</span><b class="'+(t.type==='in'?'pos':'neg')+'">'+(t.type==='in'?'+':'−')+brl(t.v)+'</b><button class="x" data-a="delTx" data-id="'+t.id+'" aria-label="Remover">×</button></div>').join('')||'<div class="empty">Nenhum lançamento.</div>';
+ const sv=S.saves.map(g=>{const p=Math.min(100,g.saved/g.target*100);return '<div class="card"><div class="row sp"><h3>'+esc(g.t)+'</h3><button class="x" data-a="delSave" data-id="'+g.id+'" aria-label="Remover objetivo">×</button></div>'+bar(p)+'<div class="small" style="margin:8px 0">'+brl(g.saved)+' de '+brl(g.target)+'</div><form class="row" data-f="dep" style="margin:0"><input type="hidden" name="id" value="'+g.id+'"><input type="number" name="v" min="0.01" step="0.01" placeholder="Valor" required><button class="btn s">Depositar</button></form></div>'}).join('')||'<div class="empty">Crie um objetivo de economia.</div>';
+ return '<h2>Finanças</h2><p class="sub">Entradas, saídas e objetivos de economia.</p><div class="card stat" style="margin-bottom:16px"><div class="small">Saldo</div><div class="v '+(saldo<0?'neg':'b')+'">'+brl(saldo)+'</div></div><div class="cols"><div><h3 style="margin-bottom:10px">Lançamentos</h3><form class="row" data-f="tx"><input name="d" placeholder="Descrição" required><input type="number" name="v" min="0.01" step="0.01" placeholder="Valor" required><select name="type"><option value="in">Entrada</option><option value="out">Saída</option></select><button class="btn">Lançar</button></form><div class="stack">'+tx+'</div></div>'+
+ '<div><h3 style="margin-bottom:10px">Objetivos de economia</h3><form class="row" data-f="save"><input name="t" placeholder="Ex.: Notebook novo" required><input type="number" name="v" min="1" step="0.01" placeholder="Meta (R$)" required><button class="btn">Criar</button></form><div class="stack">'+sv+'</div></div></div>'},
+routine(){
+ const items=S.routine.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(r=>{const d=rToday().includes(r.id);return '<div class="item '+(d?'done':'')+'"><button class="chk '+(d?'on':'')+'" data-a="rt" data-id="'+r.id+'" aria-label="Alternar">'+(d?'✓':'')+'</button><b class="hd" style="color:var(--blue)">'+esc(r.time)+'</b><span class="t">'+esc(r.t)+'</span><button class="x" data-a="delRt" data-id="'+r.id+'" aria-label="Remover">×</button></div>'}).join('')||'<div class="empty">Monte sua rotina. Cada item feito hoje rende 10 XP.</div>';
+ return '<h2>Rotina</h2><p class="sub">Os itens zeram a cada novo dia. Sequência atual: <b style="color:var(--blue)">'+streak()+(streak()===1?' dia':' dias')+'</b>.</p><form class="row" data-f="rt"><input type="time" name="h" required><input name="t" placeholder="Atividade" required><button class="btn">Adicionar</button></form><div class="stack">'+items+'</div>'},
+ach(){return '<h2>Conquistas</h2><p class="sub">'+S.ach.length+' de '+ACH.length+' desbloqueadas.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">'+ACH.map(a=>'<div class="card ach '+(S.ach.includes(a[0])?'':'lock')+'"><div class="ic">'+a[1]+'</div><div><h3 style="margin:0">'+a[2]+'</h3><div class="small">'+a[3]+'</div></div></div>').join('')+'</div>'}
+};
+const NAV=[['dash','🏠','Painel'],['study','📚','Estudos'],['goals','🎯','Metas'],['fin','💰','Finanças'],['routine','📅','Rotina'],['ach','🏆','Conquistas'],['backup','💾','Backup']];
+V.backup=()=>'<h2>Backup</h2><p class="sub">Copie o código abaixo e guarde em um lugar seguro. Para restaurar, cole o código no segundo campo.</p><div class="stack"><div class="card"><h3>Seus dados</h3><textarea id="bk" readonly rows="6">'+esc(JSON.stringify(S))+'</textarea><div class="row" style="margin-top:10px"><button class="btn" data-a="copyBk">Copiar código</button></div></div><div class="card"><h3>Restaurar</h3><form data-f="restore" class="stack" style="margin:0"><textarea name="c" rows="5" placeholder="Cole o código do backup aqui" required></textarea><div><button class="btn">Restaurar dados</button></div></form></div></div>';
+function render(){
+ const l=lv(S.xp);$('#lvl').textContent=l.l;$('#ttl').textContent=title(l.l);$('#xpTxt').textContent=l.x+' / '+l.need+' XP';$('#xpBar').style.width=(l.x/l.need*100)+'%';
+ $('#nav').innerHTML=NAV.map(n=>'<button class="'+(n[0]===view?'on':'')+'" data-v="'+n[0]+'"><span>'+n[1]+'</span>'+n[2]+'</button>').join('');
+ $('#main').innerHTML=V[view]()}
+function commit(){check();save();render()}
+const find=(arr,id)=>arr.find(x=>x.id===id);
+const A={
+ task(id){const t=find(S.tasks,id);t.done=!t.done;addXp(t.done?20:-20)},
+ delTask(id){const t=find(S.tasks,id);if(t.done)addXp(-20);S.tasks=S.tasks.filter(x=>x.id!==id)},
+ delSub(id){S.subjects=S.subjects.filter(x=>x.id!==id);S.tasks.forEach(t=>{if(t.sid===id)t.sid=''})},
+ gup(id){const g=find(S.goals,id);if(g.p>=100)return;g.p=Math.min(100,g.p+10);if(g.p>=100){g.bonus=true;addXp(50)}},
+ gdown(id){const g=find(S.goals,id);if(g.p>0)g.p=Math.max(0,g.p-10)},
+ delGoal(id){S.goals=S.goals.filter(x=>x.id!==id)},
+ delTx(id){S.tx=S.tx.filter(x=>x.id!==id)},
+ delSave(id){S.saves=S.saves.filter(x=>x.id!==id)},
+ rt(id){const k=today(),a=S.rdone[k]||(S.rdone[k]=[]),i=a.indexOf(id);if(i<0){a.push(id);addXp(10)}else{a.splice(i,1);addXp(-10)}},
+ delRt(id){S.routine=S.routine.filter(x=>x.id!==id)}
+};
+const F={
+ sub(f){S.subjects.push({id:uid(),name:f.get('n').trim(),grades:[]})},
+ grade(f){find(S.subjects,f.get('id')).grades.push(+f.get('g'))},
+ task(f){S.tasks.push({id:uid(),t:f.get('t').trim(),sid:f.get('s'),done:false})},
+ goal(f){S.goals.push({id:uid(),t:f.get('t').trim(),p:0})},
+ tx(f){S.tx.push({id:uid(),d:f.get('d').trim(),v:+f.get('v'),type:f.get('type')})},
+ save(f){S.saves.push({id:uid(),t:f.get('t').trim(),target:+f.get('v'),saved:0})},
+ dep(f){const g=find(S.saves,f.get('id')),was=g.saved>=g.target;g.saved+=+f.get('v');S.tx.push({id:uid(),d:'Depósito: '+g.t,v:+f.get('v'),type:'out'});addXp(15);if(!was&&g.saved>=g.target)addXp(60)},
+ rt(f){S.routine.push({id:uid(),time:f.get('h'),t:f.get('t').trim()})}
+};
+document.addEventListener('click',e=>{
+ const v=e.target.closest('[data-v]');if(v){view=v.dataset.v;render();return}
+ const b=e.target.closest('[data-a]');if(b){if(b.dataset.a==='copyBk'){A.copyBk();return}A[b.dataset.a](b.dataset.id);commit()}
+});
+A.copyBk=()=>{const t=$('#bk');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}toast(ok?'Código copiado':'Selecione o texto e copie manualmente')};
+F.restore=f=>{try{const d=JSON.parse(f.get('c'));if(!d||typeof d.xp!=='number')throw 0;S=Object.assign({xp:0,subjects:[],tasks:[],goals:[],tx:[],saves:[],routine:[],rdone:{},ach:[],xph:{}},d);toast('Dados restaurados')}catch(e){toast('Código inválido. Cole o backup completo.')}};
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(F[f.dataset.f]){F[f.dataset.f](new FormData(f));commit()}});
+check();render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
